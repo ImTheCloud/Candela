@@ -173,11 +173,15 @@ function Match({ q, answer, onChange, graded }: P<'match'>) {
           {q.pairs.map(([left], row) => {
             const picked = answer.v[row];
             const cls = graded ? (graded.parts?.[row] ? 'is-right' : 'is-wrong') : active === row ? 'is-active' : picked !== null ? 'is-paired' : '';
+            const pairRef = q.refs?.[row];
             return (
               <li>
                 <button type="button" class={`m-item ${cls}`} disabled={!!graded} aria-pressed={active === row} onClick={() => pickLeft(row)}>
                   <span class="m-key">{row + 1}</span>
-                  <span class="m-text">{left}</span>
+                  <span class="m-text">
+                    {left}
+                    {pairRef && <small class="m-ref">{pairRef}</small>}
+                  </span>
                   {picked !== null && <span class="m-pair">{letterOf(picked)}</span>}
                 </button>
               </li>

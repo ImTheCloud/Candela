@@ -82,6 +82,7 @@ body.in-quiz main { padding-top: 0; }
 }
 .m-key-r { border-radius: 7px; }
 .m-text { min-width: 0; overflow-wrap: anywhere; }
+.m-ref { display: block; margin-top: 2px; font-size: 0.74rem; font-weight: 600; color: var(--ink-2); }
 .m-pair {
   position: absolute; top: -8px; right: -6px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px;
   border-radius: 999px; background: var(--oil); color: var(--on-oil); font: 700 0.75rem var(--f-body);

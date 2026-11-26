@@ -51,12 +51,13 @@ function mixedMatch(pool: Playable[]): Playable | null {
   const matches = shuffle(pool.filter((q): q is Extract<Playable, { t: 'match' }> => q.t === 'match')).slice(0, PAIRS);
   if (matches.length < PAIRS) return matches[0] ?? null;
   const picked = matches.map((q) => ({ q, k: Math.floor(Math.random() * q.pairs.length) }));
-  const ref = picked.map(({ q, k }) => q.refs?.[k] ?? q.ref).join('; ');
+  const refs = picked.map(({ q, k }) => q.refs?.[k] ?? q.ref);
   return {
     id: `alb.match.${picked.map(({ q, k }) => `${q.id}#${k}`).join('+')}`,
     age: matches[0].age,
     t: 'match',
-    ref,
+    ref: refs.join('; '),
+    refs,
     q: 'Asociază fiecare element din prima coloană cu ce i se potrivește în a doua.',
     pairs: picked.map(({ q, k }) => q.pairs[k]),
     book: matches[0].book,
