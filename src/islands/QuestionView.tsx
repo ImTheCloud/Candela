@@ -7,7 +7,7 @@ interface Props {
   onChange: (a: Answer) => void;
   /** Set once checked: inputs lock and show right and wrong. */
   graded: Grade | null;
-  onFocusPair?: (index: number) => void;
+  onFocusPair?: (index: number | null) => void;
 }
 
 const LETTERS = ['a', 'b', 'c', 'd', 'e'];
@@ -26,7 +26,7 @@ type P<T extends Playable['t']> = {
   answer: Extract<Answer, { t: T }>;
   onChange: (a: Answer) => void;
   graded: Grade | null;
-  onFocusPair?: (index: number) => void;
+  onFocusPair?: (index: number | null) => void;
 };
 
 function state(graded: Grade | null, isRight: boolean, chosen: boolean): string {
@@ -116,12 +116,10 @@ function Match({ q, answer, onChange, graded, onFocusPair }: P<'match'>) {
   }
 
   const pickLeft = (row: number) => {
-    onFocusPair?.(row);
     if (right !== null) return link(row, right);
     setLeft(left === row ? null : row);
   };
   const pickRight = (i: number) => {
-    onFocusPair?.(i);
     if (left !== null) return link(left, i);
     const owner = ownerOf(i);
     if (right === null && owner >= 0) {
@@ -132,6 +130,10 @@ function Match({ q, answer, onChange, graded, onFocusPair }: P<'match'>) {
     setRight(right === i ? null : i);
   };
   const active = left;
+
+  useEffect(() => {
+    onFocusPair?.(graded ? null : right);
+  }, [right, graded, onFocusPair]);
 
   useEffect(() => {
     if (graded) return;
@@ -192,15 +194,11 @@ function Match({ q, answer, onChange, graded, onFocusPair }: P<'match'>) {
           {order.map((i, k) => {
             const owner = ownerOf(i);
             const cls = graded ? (owner === i ? 'is-right' : owner >= 0 ? 'is-wrong' : '') : right === i ? 'is-active' : owner >= 0 ? 'is-paired' : '';
-            const pairRef = q.refs?.[i];
             return (
               <li>
                 <button type="button" class={`m-item ${cls}`} disabled={!!graded} aria-pressed={right === i} onClick={() => pickRight(i)}>
                   <span class="m-key m-key-r">{String.fromCharCode(65 + k)}</span>
-                  <span class="m-text">
-                    {q.pairs[i][1]}
-                    {pairRef && <small class="m-ref">{pairRef}</small>}
-                  </span>
+                  <span class="m-text">{q.pairs[i][1]}</span>
                   {owner >= 0 && <span class="m-pair">{owner + 1}</span>}
                 </button>
               </li>

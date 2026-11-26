@@ -452,7 +452,13 @@ export default function Quiz({ book, bookName, questions, scoreId, record = true
   const topEl = document.getElementById('quiz-top');
   // within one chapter the scene is the same for every question; it is said again only when chapters are mixed (mock exam, mistakes)
   const mixed = new Set(questions.map((x) => `${x.book}/${x.ch}`)).size > 1;
-  const scene = mixed ? (q.t === 'match' && pairIdx !== null ? q.pairScenes?.[pairIdx] || undefined : q.scene) : undefined;
+  const pairRef = q.t === 'match' && pairIdx !== null ? q.refs?.[pairIdx] : undefined;
+  const pairScene = q.t === 'match' && pairIdx !== null ? q.pairScenes?.[pairIdx] : undefined;
+  const scene = mixed
+    ? (q.t === 'match' && pairIdx !== null
+      ? [pairRef && `${bookName} ${pairRef}`, pairScene].filter(Boolean).join(' — ') || undefined
+      : q.scene)
+    : undefined;
 
   return (
     <div class={`quiz${g ? ' has-fb' : ''}`}>
