@@ -43,6 +43,7 @@ export default function Quiz({ book, bookName, questions, scoreId, record = true
   const barEl = useRef<HTMLDivElement>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [verse, setVerse] = useState(false);
+  const [pairIdx, setPairIdx] = useState<number | null>(null);
 
   // Audio narration state (persistent across questions once activated by user)
   const [autoVoice, setAutoVoice] = useState(false);
@@ -93,6 +94,7 @@ export default function Quiz({ book, bookName, questions, scoreId, record = true
   }, [done, started]);
 
   useEffect(() => { scrollTo({ top: 0 }); }, [i, done]);
+  useEffect(() => { setPairIdx(null); }, [q?.id]);
 
   // the page always leaves room under the answers for the bar at the foot, whatever its height
   useEffect(() => {
@@ -450,6 +452,7 @@ export default function Quiz({ book, bookName, questions, scoreId, record = true
   const topEl = document.getElementById('quiz-top');
   // within one chapter the scene is the same for every question; it is said again only when chapters are mixed (mock exam, mistakes)
   const mixed = new Set(questions.map((x) => `${x.book}/${x.ch}`)).size > 1;
+  const scene = mixed ? (q.t === 'match' && pairIdx !== null ? q.pairScenes?.[pairIdx] || undefined : q.scene) : undefined;
 
   return (
     <div class={`quiz${g ? ' has-fb' : ''}`}>
@@ -464,11 +467,11 @@ export default function Quiz({ book, bookName, questions, scoreId, record = true
       <QHead
         q={q}
         bookName={bookName}
-        scene={mixed ? q.scene : undefined}
+        scene={scene}
       />
 
       <div class="q-body" aria-live="polite">
-        <QuestionView key={q.id} q={q} answer={answers[i]} onChange={setAnswer} graded={g} />
+        <QuestionView key={q.id} q={q} answer={answers[i]} onChange={setAnswer} graded={g} onFocusPair={setPairIdx} />
       </div>
 
       {saveFailed && <p class="notice notice-bad" role="alert">Răspunsurile nu se salvează acum (progresul și clasamentul nu se actualizează). Spune-i administratorului.</p>}

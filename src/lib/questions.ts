@@ -28,6 +28,8 @@ export type Playable = Question & {
   scene?: string;
   /** match: the verses of each pair. */
   pairCite?: [string, string][][];
+  /** match: the chapter scene of each pair (used when pairs come from different chapters). */
+  pairScenes?: string[];
 };
 
 /** What a chapter has for every age group, and what the final exam (and the mock exam) has: 10 + 10 + one matching of 5 pairs + 3. */

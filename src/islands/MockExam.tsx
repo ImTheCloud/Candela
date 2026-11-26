@@ -52,6 +52,7 @@ function mixedMatch(pool: Playable[]): Playable | null {
   if (matches.length < PAIRS) return matches[0] ?? null;
   const picked = matches.map((q) => ({ q, k: Math.floor(Math.random() * q.pairs.length) }));
   const refs = picked.map(({ q, k }) => q.refs?.[k] ?? q.ref);
+  const pairScenes = picked.map(({ q }) => q.scene ?? '');
   return {
     id: `alb.match.${picked.map(({ q, k }) => `${q.id}#${k}`).join('+')}`,
     age: matches[0].age,
@@ -63,6 +64,7 @@ function mixedMatch(pool: Playable[]): Playable | null {
     book: matches[0].book,
     ch: 0,
     cite: picked.flatMap(({ q, k }) => q.pairCite?.[k] ?? q.cite),
+    ...(pairScenes.some(Boolean) && { pairScenes }),
   };
 }
 
